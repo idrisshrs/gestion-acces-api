@@ -3,52 +3,57 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gestion des accès, démo d'API FastAPI</title>
-  <meta name="description" content="Demander un droit, le faire valider, le retirer, avec un journal d'audit vérifiable. API FastAPI et PostgreSQL d'Idriss Haroussi.">
+  <title>Qui a le droit d'entrer ? Démo d'une API de gestion des accès</title>
+  <meta name="description" content="Une minute pour comprendre une API de gestion des accès : demander, valider, refuser, prouver. Projet d'Idriss Haroussi en Python, FastAPI et PostgreSQL.">
+  <meta name="theme-color" content="#0b0c0e">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <header>
-    <div>
-      <h1>Gestion des accès</h1>
-      <p>Qui a le droit de faire quoi, qui l'a accordé, et comment le prouver. Choisissez un rôle et essayez.</p>
-    </div>
-    <nav aria-label="Liens">
-      <a href="/docs">Documentation de l'API</a>
-      <a href="https://github.com/idrisshrs/gestion-acces-api">Code source</a>
-      <a href="https://idrisshrs.github.io/">Idriss Haroussi</a>
-    </nav>
+  <header class="top">
+    <a href="https://idrisshrs.github.io/">Idriss Haroussi</a>
+    <nav aria-label="Liens"><a href="https://github.com/idrisshrs/gestion-acces-api">Code source</a><a href="/docs">API</a></nav>
   </header>
 
   <main>
-    <div class="roles" id="roles" role="group" aria-label="Rôle utilisé"></div>
-    <p class="hint" id="hint"></p>
-    <p class="message" id="message" role="status"></p>
+    <section class="intro">
+      <h1>Qui a le droit d'entrer&nbsp;?</h1>
+      <p>Dans une entreprise, tout le monde ne doit pas ouvrir la comptabilité ou la base de production. Ce projet est le programme qui décide&nbsp;: il reçoit les demandes, applique les règles et garde la preuve de chaque décision.</p>
+      <p class="how">Faites l'essai en quatre étapes. Chaque bouton appelle le vrai serveur.</p>
+    </section>
 
-    <div class="grid">
-      <section id="rights-section">
-        <h2>Droits disponibles</h2>
-        <ul id="rights"></ul>
+    <div class="stage">
+      <section class="story" aria-live="polite">
+        <ol class="progress" id="progress" aria-label="Étapes"></ol>
+        <p class="who" id="who"></p>
+        <h2 id="title"></h2>
+        <p class="text" id="text"></p>
+        <ul class="log" id="log" hidden></ul>
+        <p class="result" id="result" hidden></p>
+        <div class="actions" id="actions"></div>
       </section>
-      <section>
-        <h2>Demandes</h2>
-        <ul id="requests"></ul>
-      </section>
-      <section>
-        <h2>Accès actifs</h2>
-        <ul id="grants"></ul>
-      </section>
-      <section id="audit-section">
-        <div class="title"><h2>Journal d'audit</h2><button type="button" id="verify">Vérifier</button></div>
-        <ul id="audit" class="log"></ul>
-      </section>
-      <section>
-        <h2>Derniers appels à l'API</h2>
-        <ul id="calls" class="log"></ul>
-      </section>
+
+      <aside class="side" aria-label="Résultat en direct">
+        <div class="badge">
+          <p class="badge__head"><span>Badge de l'employé</span><span id="badge-state">Aucun accès</span></p>
+          <ul id="doors"></ul>
+        </div>
+        <div class="server">
+          <p>Réponse du serveur</p>
+          <code id="call">En attente</code>
+        </div>
+      </aside>
     </div>
-    <p class="note">Données d'exemple, propres à votre visite et effacées après une heure. <button type="button" id="reset">Recommencer</button></p>
+
+    <section class="behind">
+      <h2>Ce qu'il y a derrière</h2>
+      <ul>
+        <li><b>Les règles sont sur le serveur.</b> Modifier la page ne permet pas de les contourner.</li>
+        <li><b>Deux clics en même temps ne créent pas deux accès.</b> C'est la base de données qui tranche.</li>
+        <li><b>Le journal est chaîné.</b> Si quelqu'un modifie une ligne, la vérification le voit.</li>
+      </ul>
+      <p class="tech">Python, FastAPI, PostgreSQL, Docker, tests automatiques sur GitHub. Projet personnel, écrit avec l'aide d'un assistant de code.</p>
+    </section>
     <noscript>Cette page a besoin de JavaScript. La documentation de l'API reste accessible sur /docs.</noscript>
   </main>
   <script src="/static/app.js"></script>

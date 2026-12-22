@@ -48,5 +48,5 @@ def test_reset_and_forged_cookie(machines):
 
 def test_the_page_is_served(machines):
     response = machines[0].get("/")
-    assert "Gestion des accès" in response.text
+    assert "gestion des accès" in response.text
     assert "default-src 'self'" in response.headers["content-security-policy"]
