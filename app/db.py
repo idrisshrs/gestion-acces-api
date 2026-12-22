@@ -8,11 +8,11 @@ from sqlalchemy.orm import Session
 PARALLEL_REQUESTS = 20
 
 
-def make_engine(url: str) -> Engine:
+def make_engine(url: str, **options) -> Engine:
     if not url.startswith("sqlite"):
         return create_engine(url, pool_pre_ping=True, pool_size=PARALLEL_REQUESTS, max_overflow=0)
 
-    engine = create_engine(url)
+    engine = create_engine(url, **options)
 
     @event.listens_for(engine, "connect")
     def on_connect(connection, _record):
@@ -41,5 +41,7 @@ class LimitRequests:
 
 
 def get_db(request: Request) -> Iterator[Session]:
-    with Session(request.app.state.engine) as session:
+    # En démonstration, la base est celle du visiteur (app/demo.py) ; sinon, celle de l'application.
+    engine = getattr(request.state, "engine", None) or request.app.state.engine
+    with Session(engine) as session:
         yield session

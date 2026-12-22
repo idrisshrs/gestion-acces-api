@@ -1,6 +1,5 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse
@@ -12,7 +11,7 @@ from sqlalchemy.orm import Session, joinedload
 from app import access, audit, demo
 from app.config import Settings
 from app.db import PARALLEL_REQUESTS, LimitRequests, get_db, make_engine
-from app.models import AccessRequest, AuditEntry, Base, Entitlement, Grant, Role, Status, User
+from app.models import AccessRequest, AuditEntry, Entitlement, Grant, Role, Status, User
 from app.schemas import (
     AuditCheck,
     AuditOut,
@@ -33,18 +32,12 @@ STATIC = Path(__file__).parent / "static"
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    settings = app.state.settings
-    if not settings.demo:
-        app.state.engine = make_engine(settings.database_url)
+    if app.state.settings.demo:
         yield
-        app.state.engine.dispose()
         return
-    with TemporaryDirectory(prefix="gestion-acces-", ignore_cleanup_errors=True) as folder:
-        app.state.engine = make_engine(f"sqlite:///{(Path(folder) / 'demo.db').as_posix()}")
-        Base.metadata.create_all(app.state.engine)
-        demo.reset(app.state.engine)
-        yield
-        app.state.engine.dispose()
+    app.state.engine = make_engine(app.state.settings.database_url)
+    yield
+    app.state.engine.dispose()
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -65,7 +58,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         response.headers["Referrer-Policy"] = "no-referrer"
         return response
 
-    app.add_middleware(LimitRequests, limit=1 if settings.demo else PARALLEL_REQUESTS)
+    if settings.demo:
+        app.add_middleware(demo.VisitorDatabase)
+    else:
+        sqlite = settings.database_url.startswith("sqlite")
+        app.add_middleware(LimitRequests, limit=1 if sqlite else PARALLEL_REQUESTS)
 
     @app.get("/health", tags=["service"])
     def health(db: Session = Depends(get_db)):
@@ -168,9 +165,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     if settings.demo:
 
         @app.post("/demo/reset", tags=["service"], status_code=204)
-        def reset_demo(only_if_idle: bool = False) -> Response:
-            """Remet les données d'exemple. La démonstration est partagée entre les visiteurs."""
-            demo.reset(app.state.engine, only_if_idle=only_if_idle)
+        def reset_demo(request: Request) -> Response:
+            """Remet les données d'exemple du visiteur."""
+            demo.fill(request.state.engine)
             return Response(status_code=204)
 
         @app.get("/", include_in_schema=False)

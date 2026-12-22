@@ -7,7 +7,7 @@ DEMO_KEY = "demonstration-publique-aucune-donnee-reelle"
 
 
 class Settings(BaseSettings):
-    """Sans DATABASE_URL, l'application tourne en démonstration : base temporaire et données d'exemple."""
+    """Sans DATABASE_URL, l'application tourne en démonstration, avec des données d'exemple (app/demo.py)."""
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

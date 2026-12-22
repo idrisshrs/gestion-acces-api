@@ -26,7 +26,9 @@ Chaque ligne de ce tableau a son test dans `tests/`.
 
 ## Essayer
 
-Sans rien configurer, l'application démarre en démonstration : base temporaire, données d'exemple, quatre rôles prêts à l'emploi.
+**En ligne : [gestion-acces-api.vercel.app](https://gestion-acces-api.vercel.app/)**
+
+Sans rien configurer, l'application démarre en démonstration : données d'exemple, quatre rôles prêts à l'emploi, une base par visiteur.
 
 ```bash
 uv sync
@@ -58,13 +60,13 @@ GitHub Actions lance la même suite sur SQLite puis sur PostgreSQL, et vérifie 
 
 - **Le rôle est relu en base à chaque requête**, il n'est pas écrit dans le jeton. Un changement de rôle s'applique immédiatement, au prix d'une lecture.
 - **L'action et sa trace partagent la même transaction.** Il ne peut pas exister d'accès accordé sans ligne de journal.
-- **Les conflits sont réglés par la base**, pas par une vérification préalable en Python, qui laisserait passer deux requêtes simultanées. Les tests de concurrence comptent surtout sur PostgreSQL : la démonstration sur SQLite traite les requêtes une par une.
+- **Les conflits sont réglés par la base**, pas par une vérification préalable en Python, qui laisserait passer deux requêtes simultanées. Les tests de concurrence comptent surtout sur PostgreSQL : sur SQLite, les requêtes passent une par une.
 
 ## Limites
 
 - Supprimer les toutes dernières lignes du journal ne se voit pas sans avoir noté la dernière empreinte ailleurs. `/audit/verify` la renvoie pour cela.
 - Pas de limite au nombre de tentatives de connexion, et chaque échec sur un compte existant ajoute une ligne au journal. Limiteur à placer devant l'API avant un usage réel.
 - S'il n'y a qu'un administrateur, personne ne peut valider sa demande de droit sensible. C'est voulu : il en faut deux.
-- La démonstration en ligne est partagée : une base temporaire par instance, remise à zéro par le bouton « Recommencer » ou après dix minutes sans activité.
+- La démonstration en ligne tourne sur SQLite : chaque visiteur a sa propre base, effacée après une heure.
 
 Projet personnel, développé avec l'aide d'un assistant de code. Licence MIT.

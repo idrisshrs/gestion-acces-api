@@ -131,8 +131,8 @@ async function refresh() {
   document.querySelectorAll('#roles button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.role === role)));
 }
 
-async function restart(onlyIfIdle) {
-  await fetch(`/demo/reset?only_if_idle=${onlyIfIdle}`, { method: 'POST' });
+async function restart() {
+  await fetch('/demo/reset', { method: 'POST' });
   Object.keys(tokens).forEach((name) => delete tokens[name]);
   role = 'employee';
   fill('calls', [], null, "Vos actions s'afficheront ici.");
@@ -145,9 +145,9 @@ for (const [name, [label]] of Object.entries(ROLES)) {
   node.dataset.role = name;
   $('roles').append(node);
 }
-$('reset').addEventListener('click', () => restart(false));
+$('reset').addEventListener('click', restart);
 $('verify').addEventListener('click', () => act(() => api('GET', '/audit/verify'), (r) => {
   if (!r.valid) throw new Error(`Journal modifié à la ligne ${r.broken_at}.`);
   return `Journal intact : ${r.entries} lignes vérifiées.`;
 }));
-restart(true);
+restart();

@@ -8,14 +8,13 @@ from app.config import Settings
 from app.main import create_app
 from app.models import Base
 
-# TEST_DATABASE_URL lance les mêmes tests sur PostgreSQL ; sans elle, ils tournent sur la base de démonstration.
-DATABASE_URL = os.getenv("TEST_DATABASE_URL")
-
 
 @pytest.fixture(scope="session")
-def session_client():
-    # Un seul client démarré pour toute la suite : les requêtes partagent la même boucle, comme en production.
-    app = create_app(Settings(_env_file=None, database_url=DATABASE_URL, secret_key="t" * 40))
+def session_client(tmp_path_factory):
+    # TEST_DATABASE_URL lance les mêmes tests sur PostgreSQL. Un seul client pour toute la suite : les requêtes
+    # partagent la même boucle d'événements, comme en production.
+    url = os.getenv("TEST_DATABASE_URL") or f"sqlite:///{(tmp_path_factory.mktemp('base') / 'test.db').as_posix()}"
+    app = create_app(Settings(_env_file=None, database_url=url, secret_key="t" * 40))
     with TestClient(app) as client:
         Base.metadata.create_all(app.state.engine)
         yield client
@@ -28,7 +27,7 @@ def app(session_client):
 
 @pytest.fixture
 def client(session_client):
-    demo.reset(session_client.app.state.engine)
+    demo.fill(session_client.app.state.engine)
     return session_client
 
 
