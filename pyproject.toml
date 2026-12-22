@@ -1,0 +1,40 @@
+[project]
+name = "gestion-acces-api"
+version = "1.0.0"
+description = "API de gestion des accès : demandes, validation, retrait et journal d'audit"
+requires-python = ">=3.12"
+dependencies = [
+  "alembic>=1.16",
+  "fastapi>=0.115",
+  "psycopg[binary]>=3.2",
+  "pwdlib[argon2]>=0.2.1",
+  "pydantic-settings>=2.7",
+  "pyjwt>=2.10",
+  "python-multipart>=0.0.20",
+  "sqlalchemy>=2.0.36",
+]
+
+[dependency-groups]
+dev = ["httpx2", "pytest>=8.3", "pytest-cov>=6", "ruff>=0.9", { include-group = "server" }]
+server = ["uvicorn>=0.34"]
+
+[tool.uv]
+package = false
+
+[tool.vercel]
+entrypoint = "app.main:app"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S"]
+# Depends(...) en valeur par défaut est l'usage normal de FastAPI
+ignore = ["B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106"]

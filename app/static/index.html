@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestion des accès, démo d'API FastAPI</title>
+  <meta name="description" content="Demander un droit, le faire valider, le retirer, avec un journal d'audit vérifiable. API FastAPI et PostgreSQL d'Idriss Haroussi.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Gestion des accès</h1>
+      <p>Qui a le droit de faire quoi, qui l'a accordé, et comment le prouver. Choisissez un rôle et essayez.</p>
+    </div>
+    <nav aria-label="Liens">
+      <a href="/docs">Documentation de l'API</a>
+      <a href="https://github.com/idrisshrs/gestion-acces-api">Code source</a>
+      <a href="https://idrisshrs.github.io/">Idriss Haroussi</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="roles" id="roles" role="group" aria-label="Rôle utilisé"></div>
+    <p class="hint" id="hint"></p>
+    <p class="message" id="message" role="status"></p>
+
+    <div class="grid">
+      <section id="rights-section">
+        <h2>Droits disponibles</h2>
+        <ul id="rights"></ul>
+      </section>
+      <section>
+        <h2>Demandes</h2>
+        <ul id="requests"></ul>
+      </section>
+      <section>
+        <h2>Accès actifs</h2>
+        <ul id="grants"></ul>
+      </section>
+      <section id="audit-section">
+        <div class="title"><h2>Journal d'audit</h2><button type="button" id="verify">Vérifier</button></div>
+        <ul id="audit" class="log"></ul>
+      </section>
+      <section>
+        <h2>Derniers appels à l'API</h2>
+        <ul id="calls" class="log"></ul>
+      </section>
+    </div>
+    <p class="note">Données d'exemple, partagées entre les visiteurs et remises à zéro régulièrement. <button type="button" id="reset">Recommencer</button></p>
+    <noscript>Cette page a besoin de JavaScript. La documentation de l'API reste accessible sur /docs.</noscript>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
