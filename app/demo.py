@@ -2,6 +2,9 @@
 
 L'hébergeur peut répondre à deux requêtes depuis deux machines différentes. La base du visiteur est donc
 relue avant chaque requête et enregistrée après, dans un cache partagé (en mémoire quand on lance le projet chez soi).
+
+Ce cache peut rendre une ancienne valeur juste après une écriture. Chaque version est donc écrite sous une nouvelle clé,
+et le cookie du visiteur dit laquelle lire : une version est soit la bonne, soit pas encore arrivée.
 """
 
 import asyncio
@@ -71,26 +74,33 @@ class VisitorDatabase:
         self.store = AsyncRuntimeCache(namespace="demo")
         self.turn = asyncio.Lock()
 
+    async def load(self, visit: str, version: int) -> bytes | None:
+        for _ in range(20):
+            if saved := await self.store.get(f"{visit}.{version}"):
+                return b64decode(saved)
+            await asyncio.sleep(0.1)
+        return None
+
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http" or scope["path"] == "/" or scope["path"].startswith(WITHOUT_DATABASE):
             return await self.app(scope, receive, send)
 
-        visit = Request(scope).cookies.get(COOKIE, "")
-        if not re.fullmatch(r"[0-9a-f]{32}", visit):
-            visit = secrets.token_hex(16)
+        cookie = re.fullmatch(r"([0-9a-f]{32})\.(\d{1,6})", Request(scope).cookies.get(COOKIE, ""))
         async with self.turn:
-            saved = await self.store.get(visit)
-            before = b64decode(saved) if saved else new_database()
+            before = await self.load(cookie[1], int(cookie[2])) if cookie else None
+            visit, version = (cookie[1], int(cookie[2])) if before else (secrets.token_hex(16), 0)
+            before = before or new_database()
             connection, engine = open_database(before)
             scope.setdefault("state", {})["engine"] = engine
 
             async def save_then_send(message):
                 if message["type"] == "http.response.start":
                     after = connection.serialize()
-                    if after != before or not saved:
-                        await self.store.set(visit, b64encode(after).decode(), {"ttl": DURATION})
-                    cookie = f"{COOKIE}={visit}; Max-Age={DURATION}; Path=/; HttpOnly; SameSite=Lax"
-                    MutableHeaders(scope=message).append("Set-Cookie", cookie)
+                    if after != before or version == 0:
+                        key = f"{visit}.{version + 1}"
+                        await self.store.set(key, b64encode(after).decode(), {"ttl": DURATION})
+                        cookie = f"{COOKIE}={key}; Max-Age={DURATION}; Path=/; HttpOnly; SameSite=Lax"
+                        MutableHeaders(scope=message).append("Set-Cookie", cookie)
                 await send(message)
 
             try:

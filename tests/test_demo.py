@@ -23,8 +23,8 @@ def headers(client):
 def test_a_visit_continues_on_another_machine(machines):
     first, second = machines
     auth = headers(first)
-    second.cookies = first.cookies
     assert first.post("/requests", json=ASK, headers=auth).status_code == 201
+    second.cookies = first.cookies  # même navigateur, autre machine
     assert len(second.get("/requests", headers=auth).json()) == 1
     assert second.post("/requests", json=ASK, headers=auth).status_code == 409
 
